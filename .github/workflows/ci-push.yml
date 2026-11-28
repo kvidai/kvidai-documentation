@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: documentation-push-${{ github.ref }}
@@ -23,8 +24,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Test change selection
         run: node --test scripts/__tests__/ci-push-test-selector.test.mjs
-      - name: Select checks from cumulative develop diff
+      - name: Select checks from successful branch baseline
         id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           suite=$(node scripts/ci-push-test-selector.mjs)
           case "$suite" in

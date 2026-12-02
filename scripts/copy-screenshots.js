@@ -32,3 +32,5 @@ if (pngs.length === 0) {
 }
 
 console.log(`[copy-screenshots] Copied ${pngs.length} screenshots to static/ui-screenshots/`);
+
+// CI feature selection probe.

@@ -45,12 +45,12 @@ pnpm typecheck    # Run TypeScript type checking
 
 **Deployment:**
 ```bash
-pnpm deploy                              # Deploy to GitHub Pages
-USE_SSH=true pnpm deploy                 # Deploy using SSH
-GIT_USER=<username> pnpm deploy          # Deploy with specific Git user
-netlify deploy --prod                    # Deploy to Netlify (recommended)
-vercel --prod                           # Deploy to Vercel
+pnpm deploy:preview                      # Test, then deploy a Netlify preview
+pnpm deploy:prod                         # Test, then deploy to Netlify
+pnpm deploy                              # Test, then publish to GitHub Pages without force push
 ```
+
+GitHub Pages deployment uses the existing Docusaurus target and SSH or Git credential helper authentication, requires an existing deployment branch, and fails if it cannot be updated without force. `GIT_PASS` is rejected because Docusaurus can expose it in errors. If the target repository differs from `origin`, set both `ORGANIZATION_NAME` and `PROJECT_NAME` explicitly. `--target-dir` accepts a relative directory; other deploy arguments are rejected. Direct Netlify or Vercel CLI commands bypass the predeploy wrapper.
 
 ## Architecture
 
@@ -75,6 +75,7 @@ vercel --prod                           # Deploy to Vercel
     - `api-services/` - Korean API documentation
     - `web-app/` - Korean web app guides
     - `getting-started.md` - Korean getting started guide
+- `docs-internal/` - NOT published. Internal notes (search setup, QA, screenshots, `llm-platform-endpoints.md` = how to call the shared LLM gateway) AND **drafts of public pages that are not confirmed yet: same relative path and file name as the page will have** (`docs-internal/api-services/llm-api.md` -> `docs/api-services/llm-api.md`; Korean under `docs-internal/i18n/ko/docusaurus-plugin-content-docs/current/...` -> `i18n/ko/...`; a `pricing.md` there is a FRAGMENT to merge into `docs/pricing.md`). Move the content to `docs/` when confirmed, delete the draft notes and the "Open items" section, add the page to `sidebars.ts`.
 - `blog/` - Blog posts (authors.yml maintained)
 - `src/` - React components and custom pages
   - `components/HomepageFeatures/` - Custom homepage with video showcases
@@ -262,8 +263,8 @@ vercel --prod                           # Deploy to Vercel
    - Installed `@signalwire/docusaurus-plugin-llms-txt` package
    - Configured in `docusaurus.config.ts` with:
      - Site title and description
-     - Depth level 3 for categorization
-     - Enabled blog and pages inclusion
+     - Depth level 2 for categorization (3 until 2026-10-14)
+     - Blog and pages excluded since 2026-10-14 (see item 4)
      - Enabled full content generation (llms-full.txt)
 
 2. **Generated Files**
@@ -279,8 +280,21 @@ vercel --prod                           # Deploy to Vercel
    - Added generated files to `.gitignore`: `static/llms.txt`, `static/llms-full.txt`, `static/sitemap.xml`
    - Files are now properly served in both development and production environments
 
-4. **Benefits**
+4. **Agent-facing tuning (2026-10-14)**
+   - `https://kvid.ai/llms.txt` and `/llms-full.txt` (web-service) serve these same generated files, so they are the single source for AI agents.
+   - Config: docs only (`includeBlog: false`, `includePages: false`, tags/blog/markdown-page excluded, no generated-index pages), absolute links (`relativePaths: false`), accurate `siteDescription`, `includeOrder` puts `docs/agents/**` first.
+   - `docs/agents/overview.md`: how agents connect (MCP / REST / skills), concepts, credit lifecycle, good practice. Hand-written; no prices (prices live in `docs/pricing.md`). Cross-directory links use URL paths (`/docs/pricing`) because relative `../x.md` links do not resolve in the `ko` locale build, which has no translation of this page.
+   - `docs/agents/mcp-tools.md`: GENERATED from the remote MCP server code by `scripts/generate-mcp-tool-reference.ts` in the kvidai monorepo. Do not edit by hand; regenerate there and commit the output here.
+   - Test: `tests/llms-txt.spec.ts` (Playwright, HTTP only, against the built site on :3100): run `pnpm build` then `node_modules/.bin/playwright test tests/llms-txt.spec.ts --project=chromium`.
+
+5. **Benefits**
    - Enables AI models to better understand site structure
    - Provides clean, structured content for LLM consumption
    - Supports both index-only and full-content access patterns
    - Automatically updates with each build
+
+## Test server ownership and cold startup (2026-10-30)
+
+Use Node22+ and install the pinned browser once with `pnpm exec playwright install chromium`. `pnpm test` builds the real static site before Playwright serves it on3100; it never kills an existing listener. An occupied default port is a failure; stop only your own server or explicitly set `BASE_URL` to an already managed site, in which case Playwright starts no server. Startup/build output and `playwright/.cache/startup-status-<pid>.json` remain visible, including failures before tests begin. Preserve final framework records under `tests/results/`; process-ownership regression is `scripts/__tests__/documentation-server-ownership.test.mjs`. Root plan: `.claude/plans/*documentation-test-startup.md` in the monorepo. Full-page review captures use monorepo-root `docs/ui-screenshots/documentation/` (standalone clone: own root docs directory); historical `docs-internal` captures are retained.
+
+Historical cache recovery (2026-10-31): reviewed documentation diagnostic/source envelopes are in `tests/results/recovered-cache-20261031/`, linked by original/retained SHA in the root cache-evidence audit catalog. These preserve past outcomes rather than asserting a new site build. The external-server test wrapper awaits final log stream flush. Current whole typecheck output is retained at `tests/results/20261031-cache-evidence-retention-typecheck.txt` (exit0; empty output is valid).

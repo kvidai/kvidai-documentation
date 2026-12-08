@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { getTestServerConfig } from './tests/test-server-config.mjs';
+
+const { port, baseURL } = getTestServerConfig(process.env);
 
 /**
  * Read environment variables from file.
@@ -43,9 +46,9 @@ export default defineConfig({
   /* Build the actual static site before serving it; an explicit BASE_URL uses an already managed server. */
   webServer: process.env.BASE_URL ? undefined : {
     command: process.env.KVIDAI_DOCS_PREBUILT === 'true'
-      ? 'pnpm exec docusaurus serve --host 127.0.0.1 --port 3100 --dir "${KVIDAI_DOCS_BUILD_DIR:-build}"'
-      : 'pnpm exec docusaurus build && pnpm exec docusaurus serve --host 127.0.0.1 --port 3100',
-    url: 'http://127.0.0.1:3100',
+      ? `pnpm exec docusaurus serve --host 127.0.0.1 --port ${port} --dir "\${KVIDAI_DOCS_BUILD_DIR:-build}"`
+      : `pnpm exec docusaurus build && pnpm exec docusaurus serve --host 127.0.0.1 --port ${port}`,
+    url: baseURL,
     timeout: 120_000,
     reuseExistingServer: false,
     stdout: 'pipe',

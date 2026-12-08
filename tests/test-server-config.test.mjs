@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getTestServerConfig } from './test-server-config.mjs';
+import * as testServerConfig from './test-server-config.mjs';
+
+const { getTestServerConfig } = testServerConfig;
 
 test('uses configurable local port and retains the CI default', () => {
   assert.deepEqual(getTestServerConfig({}), { port: 3101, baseURL: 'http://127.0.0.1:3101' });
@@ -8,4 +10,12 @@ test('uses configurable local port and retains the CI default', () => {
   assert.deepEqual(getTestServerConfig({ KVIDAI_DOCS_TEST_PORT: '4321' }), { port: 4321, baseURL: 'http://127.0.0.1:4321' });
   assert.equal(getTestServerConfig({ BASE_URL: 'https://example.test' }).baseURL, 'https://example.test');
   assert.throws(() => getTestServerConfig({ KVIDAI_DOCS_TEST_PORT: 'bad' }), /KVIDAI_DOCS_TEST_PORT/);
+});
+
+// `docusaurus serve` opens the developer's desktop browser unless CI is set (on macOS through osascript).
+test('the test web server never opens a desktop browser', () => {
+  for (const env of [{}, { KVIDAI_DOCS_PREBUILT: 'true' }]) {
+    const command = testServerConfig.getWebServerCommand(env, 3101);
+    assert.match(command, /docusaurus serve --no-open --host 127\.0\.0\.1 --port 3101/);
+  }
 });

@@ -6,3 +6,11 @@ export function getTestServerConfig(env) {
   const port = Number(value);
   return { port, baseURL: env.BASE_URL ?? `http://127.0.0.1:${port}` };
 }
+
+// --no-open: without CI, `docusaurus serve` drives the developer's desktop browser (osascript on macOS).
+export function getWebServerCommand(env, port) {
+  const serve = `pnpm exec docusaurus serve --no-open --host 127.0.0.1 --port ${port}`;
+  return env.KVIDAI_DOCS_PREBUILT === 'true'
+    ? `${serve} --dir "\${KVIDAI_DOCS_BUILD_DIR:-build}"`
+    : `pnpm exec docusaurus build && ${serve}`;
+}

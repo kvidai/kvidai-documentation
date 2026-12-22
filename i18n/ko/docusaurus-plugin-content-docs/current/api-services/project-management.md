@@ -51,8 +51,8 @@ Content-Type:   application/json
 | `PUT`    | `/video-project/:id`                | 최상위 필드 / composition 전체 수정 |
 | `PATCH`  | `/video-project/:id/composition`    | composition 트리 부분 업데이트 (세밀한 op) |
 | `GET`    | `/video-project/:id/media`          | 프로젝트 미디어 풀 목록 |
-| `POST`   | `/video-project/:id/media`          | 미디어 풀에 파일 첨부 (`fileId` 또는 `url`) |
-| `DELETE` | `/video-project/:id/media/:fileId`  | 미디어 풀에서 파일 분리 |
+| `POST`   | `/video-project/:id/media`          | 풀에 파일 첨부 (`fileId` 또는 저장된 `url`) |
+| `DELETE` | `/video-project/:id/media/:fileId`  | 풀에서 파일 detach (관계만 해제) |
 
 ---
 
@@ -393,7 +393,7 @@ item 은 `composition.items[item.id]` 에 들어가고, `trackId` 에 해당하�
 
 ### 6. 프로젝트 미디어 풀
 
-미디어 풀은 프로젝트에 연결된 파일 목록입니다. 모든 호출은 **현재 전체 풀**을 `data` 로 반환하므로, 첨부/분리 후 목록을 따로 다시 조회할 필요가 없습니다.
+미디어 풀은 프로젝트에 연결된 파일 목록입니다. 모든 호출은 **현재 전체 풀**을 `data` 로 반환하므로, 첨부/분리 후 목록을 따로 다시 조회할 필요가 없습니다. 이미지, 영상, 오디오, 마크다운 및 텍스트를 담을 수 있으며 웹 에디터, AI 에이전트, 외부 클라이언트가 공유합니다. 에이전트는 풀의 자산을 배치하거나 마크다운을 참조로 읽을 수 있습니다. 첨부는 이미 업로드된 파일을 연결하며 바이트를 업로드하지 않습니다.
 
 풀 항목 필드:
 
@@ -475,6 +475,8 @@ pool = resp.json()["data"]  # 제거 후의 풀
 ```
 
 **Path parameter**: `id` — projectId, `fileId` — 파일 id (integer).
+
+웹페이지 리소스는 클라이언트에서 바이트를 가져와 Media API로 먼저 업로드한 뒤 반환된 `fileId`를 첨부하세요. 모든 풀 엔드포인트는 호출자 소유 프로젝트에만 작동하며 소유자 이메일은 API 키에서 가져옵니다. 다른 소유자의 프로젝트는 `403`을 반환합니다.
 
 ---
 

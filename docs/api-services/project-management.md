@@ -51,8 +51,8 @@ Content-Type:   application/json
 | `PUT`    | `/video-project/:id`                | Update top-level fields / whole composition |
 | `PATCH`  | `/video-project/:id/composition`    | Patch the composition tree (fine-grained ops) |
 | `GET`    | `/video-project/:id/media`          | List the project's media pool |
-| `POST`   | `/video-project/:id/media`          | Attach a file to the media pool (by `fileId` or `url`) |
-| `DELETE` | `/video-project/:id/media/:fileId`  | Detach a file from the media pool |
+| `POST`   | `/video-project/:id/media`          | Attach a file (by `fileId` or stored `url`) to the pool |
+| `DELETE` | `/video-project/:id/media/:fileId`  | Detach a file from the pool (relation only) |
 
 ---
 
@@ -393,7 +393,7 @@ Removes `composition.items[itemId]` and drops that id from every track's `items[
 
 ### 6. Project media pool
 
-The media pool is the list of files attached to a project. Every call returns the **full, current pool** as `data`, so you never need a separate list call after attaching or detaching.
+The media pool is the list of files attached to a project. Every call returns the **full, current pool** as `data`, so you never need a separate list call after attaching or detaching. The pool can contain images, video, audio, and Markdown or text, and is shared by the web editor, AI agent, and external clients. The agent can place pooled assets and read pooled Markdown as reference. Attachments link already-uploaded files; they do not upload bytes.
 
 Each pool entry:
 
@@ -475,6 +475,8 @@ pool = resp.json()["data"]  # the pool after removal
 ```
 
 **Path parameters**: `id` — projectId, `fileId` — file id (integer).
+
+For a web-page resource, fetch its bytes client-side and upload them through the Media API before attaching the returned `fileId`. All pool endpoints act only on projects owned by the caller; the owner email comes from the API key, and another owner’s project returns `403`.
 
 ---
 

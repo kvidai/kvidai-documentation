@@ -1,3 +1,5 @@
+export const webServerStartupTimeoutMs = 300_000;
+
 export function getTestServerConfig(env) {
   const value = env.KVIDAI_DOCS_TEST_PORT ?? (env.CI ? '3100' : '3101');
   if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 65535) {

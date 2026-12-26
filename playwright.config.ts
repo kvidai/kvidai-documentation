@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { getTestServerConfig, getWebServerCommand } from './tests/test-server-config.mjs';
+import { getTestServerConfig, getWebServerCommand, webServerStartupTimeoutMs } from './tests/test-server-config.mjs';
 
 const { port, baseURL } = getTestServerConfig(process.env);
 
@@ -47,7 +47,7 @@ export default defineConfig({
   webServer: process.env.BASE_URL ? undefined : {
     command: getWebServerCommand(process.env, port),
     url: baseURL,
-    timeout: 120_000,
+    timeout: webServerStartupTimeoutMs,
     reuseExistingServer: false,
     stdout: 'pipe',
     stderr: 'pipe',

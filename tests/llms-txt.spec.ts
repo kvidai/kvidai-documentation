@@ -1,3 +1,4 @@
+import { getTestServerConfig } from './test-server-config.mjs';
 /**
  * llms.txt / llms-full.txt are generated at build time by @signalwire/docusaurus-plugin-llms-txt (config: docusaurus.config.ts) and are also served
  * as https://kvid.ai/llms.txt and /llms-full.txt (the web app fetches these files), so they must be clean for AI agents:
@@ -10,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const BASE_URL = process.env.BASE_URL ?? 'http://127.0.0.1:3100';
+const BASE_URL = getTestServerConfig(process.env).baseURL;
 const BUILD_DIR = process.env.KVIDAI_DOCS_BUILD_DIR || 'build';
 const MCP_TOOL_REFERENCE_PATH = resolve(__dirname, '../docs/agents/mcp-tools.md');
 

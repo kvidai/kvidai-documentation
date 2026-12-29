@@ -4,6 +4,10 @@ import * as testServerConfig from './test-server-config.mjs';
 
 const { getTestServerConfig } = testServerConfig;
 
+test('allows the full production build time to start under root-suite load', () => {
+  assert.equal(testServerConfig.webServerStartupTimeoutMs, 300_000);
+});
+
 test('uses configurable local port and retains the CI default', () => {
   assert.deepEqual(getTestServerConfig({}), { port: 3101, baseURL: 'http://127.0.0.1:3101' });
   assert.deepEqual(getTestServerConfig({ CI: 'true' }), { port: 3100, baseURL: 'http://127.0.0.1:3100' });
